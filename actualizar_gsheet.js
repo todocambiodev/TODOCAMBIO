@@ -200,7 +200,7 @@ async function main() {
     try {
         const url = "https://script.google.com/macros/s/AKfycbz5TwtYgFSncX52Cgz1NtAvFhHuHoxOOIB4oVjIxawoqPO3ZIgKLOR4J6PI-O8ev2VKSg/exec";
         const verificados = true;
-        const montoVes = "7299";
+        const montoVes = "10899";
         const montoCop = "36999";
         const montoUsd = "36";
         const debug = false;
