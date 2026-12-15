@@ -72,11 +72,18 @@ async function anunciosP2P(fiat = "COP", tipo = "SELL", metodos = [], monto = ""
 											}
 
 											const anunciosLista = [];
+											let esPromocionado = false;
 											for (const texto of estadoActual) {
+													// "Promoted Ad" ahora viene en su propia fila: el anuncio pagado es la fila siguiente
+													if (texto.includes("Promoted")) { esPromocionado = true; continue; }
+													if (esPromocionado) { esPromocionado = false; continue; }
+
 													const lineas = texto.split('\n');
+													// Binance quitó la línea vacía inicial: se repone para conservar los índices
+													if (lineas[0].trim().length === 1) lineas.unshift("");
 
 													// Lógica de filtrado original de Python
-													if (lineas[1]?.length === 1 && !texto.includes("Advertisers") && !texto.includes("Promoted")) {
+													if (lineas.length > 15 && lineas[1].trim().length === 1 && !texto.includes("Advertisers")) {
 															const nickname = lineas[2];
 															const precio = lineas[9].replace(/,/g, "");
 															const minimo = lineas[12].split(" ")[0].replace(/,/g, "");
@@ -85,7 +92,7 @@ async function anunciosP2P(fiat = "COP", tipo = "SELL", metodos = [], monto = ""
 															
 															const bancos = [];
 															for (let i = 15; i < lineas.length; i++) {
-																	if (lineas[i] !== "\t" && !lineas[i].includes("USDT")) {
+																	if (lineas[i].trim() !== "" && !lineas[i].includes("USDT") && lineas[i] !== "Requires Verification") {
 																			bancos.push(lineas[i]);
 																	}
 															}
@@ -222,7 +229,6 @@ main();
 // Punto de salida
 const minutos = 18;
 setTimeout(() => {
-	activarMonitor = false;
 	console.log("CULMINANDO PROCESO...");
 	process.exit(0);
 }, 1000*60*minutos)
